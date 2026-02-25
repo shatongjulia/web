@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TinaRen的AI作品集</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.birds.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cyan: #00d4ff;
+    --pink: #ff006e;
+    --purple: #7c3aed;
+    --bg: #0a0a0f;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  #vanta-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  /* 头像 */
+  .avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .avatar::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(var(--cyan), var(--pink), var(--purple), var(--cyan));
+    z-index: -1;
+    animation: spin 4s linear infinite;
+  }
+  .avatar::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(var(--cyan), var(--pink), var(--purple), var(--cyan));
+    z-index: -2;
+    filter: blur(8px);
+    opacity: 0.6;
+    animation: spin 4s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 标题 */
+  .hero-title {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--cyan), var(--pink), var(--purple), var(--cyan));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease infinite, glitch 6s ease-in-out infinite;
+    position: relative;
+  }
+  @keyframes gradientShift {
+    0%,100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+  @keyframes glitch {
+    0%,90%,100% { text-shadow: none; transform: none; }
+    92% { text-shadow: 3px 0 var(--pink); transform: translateX(-2px); }
+    94% { text-shadow: -3px 0 var(--cyan); transform: translateX(2px); }
+    96% { text-shadow: 2px 0 var(--purple); transform: translateX(-1px); }
+    98% { text-shadow: none; transform: none; }
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: rgba(255,255,255,0.65);
+    letter-spacing: 0.05em;
+  }
+
+  /* 联系方式 */
+  .contacts {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    color: #e0e0e0;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+  }
+  .contact-link:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 16px rgba(0,212,255,0.35);
+    transform: translateY(-2px);
+  }
+  .contact-link svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* ── SECTIONS ── */
+  section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 800;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-title span.accent-cyan { color: var(--cyan); }
+  .section-title span.accent-pink { color: var(--pink); }
+  .section-title span.accent-purple { color: var(--purple); }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--card-border), transparent);
+    margin-left: 1rem;
+  }
+
+  /* ── CARDS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  @media (max-width: 900px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.6rem 1.4rem;
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s, border-color 0.3s;
+  }
+  .card:hover {
+    transform: translateY(-8px) !important;
+  }
+  .card.cyan:hover  { box-shadow: 0 8px 32px rgba(0,212,255,0.3);  border-color: var(--cyan); }
+  .card.pink:hover  { box-shadow: 0 8px 32px rgba(255,0,110,0.3);  border-color: var(--pink); }
+  .card.purple:hover{ box-shadow: 0 8px 32px rgba(124,58,237,0.3); border-color: var(--purple); }
+
+  .card-icon { font-size: 2rem; line-height: 1; }
+  .card-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #f0f0f0;
+  }
+  .card-desc {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.5;
+  }
+
+  /* ── VIDEO GRID ── */
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  @media (max-width: 900px) { .video-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .video-grid { grid-template-columns: 1fr; } }
+
+  .video-wrap {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    background: #111;
+    aspect-ratio: 16/9;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .video-wrap.visible { opacity: 1; transform: translateY(0); }
+  .video-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: rgba(255,255,255,0.25);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--card-border);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div id="hero">
+  <div id="vanta-bg"></div>
+  <div class="hero-content">
+    <div class="avatar">🤖</div>
+    <h1 class="hero-title">TinaRen的AI作品集</h1>
+    <p class="hero-sub">欢迎和我一起玩AI~~</p>
+    <div class="contacts">
+      <a class="contact-link" href="https://www.xiaohongshu.com" target="_blank" rel="noopener">
+        <!-- 小红书图标 -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.5 6.5h-2v1h2v1h-2v1h2v1h-3.5V8H17v.5h-.5zm-7 0H11v5H9.5V8.5H8V8h1.5zm2.5 0h1.5v5H12V8.5z"/>
+        </svg>
+        小红书
+      </a>
+      <a class="contact-link" href="mailto:tina@example.com">
+        <!-- 邮件图标 -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+        </svg>
+        联系我
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── AI 游戏区 ── -->
+<section id="games">
+  <h2 class="section-title"><span class="accent-cyan">🎮</span> AI 游戏</h2>
+  <div class="cards-grid">
+    <a class="card cyan" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🧠</div>
+      <div class="card-name">AI 猜词大师</div>
+      <div class="card-desc">用 AI 出题，挑战你的词汇极限</div>
+    </a>
+    <a class="card cyan" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🎨</div>
+      <div class="card-name">AI 绘画对决</div>
+      <div class="card-desc">描述一句话，看 AI 画出什么</div>
+    </a>
+    <a class="card cyan" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🕵️</div>
+      <div class="card-name">AI 侦探推理</div>
+      <div class="card-desc">AI 生成案件，你来破案</div>
+    </a>
+    <a class="card cyan" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">📖</div>
+      <div class="card-name">AI 故事接龙</div>
+      <div class="card-desc">和 AI 共同创作无限故事</div>
+    </a>
+    <a class="card cyan" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🎵</div>
+      <div class="card-name">AI 音乐猜猜</div>
+      <div class="card-desc">AI 生成旋律，你来猜风格</div>
+    </a>
+    <a class="card cyan" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🤯</div>
+      <div class="card-name">AI 脑洞问答</div>
+      <div class="card-desc">最奇葩的问题，最意外的答案</div>
+    </a>
+  </div>
+</section>
+
+<!-- ── AI 应用区 ── -->
+<section id="apps">
+  <h2 class="section-title"><span class="accent-pink">⚡</span> AI 应用</h2>
+  <div class="cards-grid">
+    <a class="card pink" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">✍️</div>
+      <div class="card-name">AI 写作助手</div>
+      <div class="card-desc">一键生成文章、邮件、文案</div>
+    </a>
+    <a class="card pink" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🌐</div>
+      <div class="card-name">AI 翻译神器</div>
+      <div class="card-desc">多语言实时翻译，语境精准</div>
+    </a>
+    <a class="card pink" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">📊</div>
+      <div class="card-name">AI 数据分析</div>
+      <div class="card-desc">上传表格，秒出洞察报告</div>
+    </a>
+    <a class="card pink" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🖼️</div>
+      <div class="card-name">AI 图像生成</div>
+      <div class="card-desc">文字变图片，创意无边界</div>
+    </a>
+    <a class="card pink" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🎙️</div>
+      <div class="card-name">AI 语音克隆</div>
+      <div class="card-desc">复刻任意声音，播客神器</div>
+    </a>
+    <a class="card pink" href="#" target="_blank" rel="noopener">
+      <div class="card-icon">🤖</div>
+      <div class="card-name">AI 智能客服</div>
+      <div class="card-desc">搭建专属知识库问答机器人</div>
+    </a>
+  </div>
+</section>
+
+<!-- ── AI 视频区 ── -->
+<section id="videos">
+  <h2 class="section-title"><span class="accent-purple">▶</span> AI 视频</h2>
+  <div class="video-grid">
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy" title="AI视频1"></iframe>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy" title="AI视频2"></iframe>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy" title="AI视频3"></iframe>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy" title="AI视频4"></iframe>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy" title="AI视频5"></iframe>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen loading="lazy" title="AI视频6"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>© 2025 TinaRen · 用 AI 探索无限可能</p>
+</footer>
+
+<script>
+  // Vanta BIRDS 背景
+  VANTA.BIRDS({
+    el: '#vanta-bg',
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200,
+    minWidth: 200,
+    scale: 1.0,
+    scaleMobile: 1.0,
+    backgroundColor: 0x0a0a0f,
+    color1: 0x00d4ff,
+    color2: 0xff006e,
+    colorMode: 'lerp',
+    birdSize: 1.2,
+    wingSpan: 28,
+    speedLimit: 4,
+    separation: 60,
+    alignment: 50,
+    cohesion: 50,
+    quantity: 3
+  });
+
+  // Intersection Observer 淡入动画
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.card, .video-wrap').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
